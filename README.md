@@ -1,5 +1,7 @@
 # Atelier DevOps & MLOps
 
+[![CI](https://github.com/aminbg02/devops-mlops-3idl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aminbg02/devops-mlops-3idl/actions/workflows/ci.yml) [![CI-CD-CT](https://github.com/aminbg02/devops-mlops-3idl/actions/workflows/ct.yml/badge.svg?branch=main)](https://github.com/aminbg02/devops-mlops-3idl/actions/workflows/ct.yml)
+
 Ce dépôt regroupe les deux travaux pratiques du module DevOps & MLOps (2026–2027).
 
 **Binôme :** Ben Ghorbal Mohammed Amine et Bey Youssef
