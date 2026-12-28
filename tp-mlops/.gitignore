@@ -1,0 +1,9 @@
+.venv/
+mlruns/
+mlartifacts/
+mlflow.db
+__pycache__/
+.pytest_cache/
+modeles/run_id.txt
+data/corrompu.csv
+data/production_*.csv
