@@ -1,0 +1,12 @@
+# Fichiers à NE PAS envoyer au moteur Docker (image plus petite, build plus rapide, pas de secrets)
+.git
+.github
+.venv
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+*.db
+k8s/
+.env
