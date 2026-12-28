@@ -1,0 +1,75 @@
+# .github/workflows/ct.yml – CI/CD/CT du modèle de classification des vins (TP 2)
+name: CI-CD-CT modele vins
+
+on:
+  push:
+    branches: [main]
+    paths:                                # CI : le code, les paramètres ou le champion changent
+      - "tp-mlops/src/**"
+      - "tp-mlops/api/**"
+      - "tp-mlops/tests/**"
+      - "tp-mlops/params.yaml"
+      - "tp-mlops/dvc.yaml"
+      - "tp-mlops/requirements.txt"
+      - "tp-mlops/metriques_champion.json"
+      - ".github/workflows/ct.yml"
+  schedule:
+    - cron: "0 3 * * 1"                   # CT planifié : chaque lundi à 3 h (UTC)
+  workflow_dispatch:                      # CT manuel (bouton Run workflow)
+  repository_dispatch:
+    types: [derive-detectee]              # CT déclenché par le monitoring (partie 4)
+
+defaults:
+  run:
+    working-directory: tp-mlops           # le projet est dans un sous-dossier du dépôt
+
+jobs:
+  entrainer-evaluer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tp-mlops/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Pipeline de données et entraînement (préparer, valider, entraîner)
+        run: dvc repro                    # s'arrête si la validation échoue
+      - name: Porte de qualité
+        run: python src/evaluer.py        # échoue si le modèle n'est pas assez bon
+      - name: Tests de l'API avec le nouveau modèle
+        run: pytest tests/ -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modele
+          path: |
+            tp-mlops/modeles/modele_final.pkl
+            tp-mlops/metriques.json
+
+  livrer:
+    needs: entrainer-evaluer              # seulement si la porte est franchie
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: modele
+          path: tp-mlops                  # remet modeles/ et metriques.json à leur place
+      - name: Nom d'image en minuscules   # ghcr.io refuse les majuscules du nom de compte
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/api-modele-ml" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: tp-mlops
+          file: tp-mlops/api/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+      # Déploiement canary : voir la partie DevOps (Kubernetes, kubectl set image)
