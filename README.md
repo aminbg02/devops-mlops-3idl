@@ -2,7 +2,7 @@
 
 Ce dépôt regroupe les deux travaux pratiques du module DevOps & MLOps (2026–2027).
 
-**Binôme :** à compléter
+**Binôme :** Ben Ghorbal Mohammed Amine et Bey Youssef
 
 ## Contenu du dépôt
 
